@@ -1,0 +1,33 @@
+# Environments & Secrets
+.env
+keys.conf
+*.conf
+!*.conf.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Go binaries & local DBs
+*.exe
+*.exe~
+freeapi
+saferouter
+*.db
+*.log
+
+# Pipeline runtime state & outputs
+decoupled-pipeline/outputs/*.json
+decoupled-pipeline/outputs/*.md
+decoupled-pipeline/outputs/failed/*
+!decoupled-pipeline/outputs/.gitkeep
+!decoupled-pipeline/outputs/failed/.gitkeep
+decoupled-pipeline/archive/*
+!decoupled-pipeline/archive/.gitkeep
+decoupled-pipeline/phase1_runner/.runner.lock
+decoupled-pipeline/phase1_runner/queue/*.task.json
+decoupled-pipeline/phase1_runner/queue/done/
+decoupled-pipeline/web_service/ingested_items.json

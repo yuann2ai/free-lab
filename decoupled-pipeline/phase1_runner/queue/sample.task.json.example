@@ -1,0 +1,7 @@
+{
+  "id": "sample-daily-summary",
+  "command": ["claude", "--dangerously-skip-permissions", "--print"],
+  "prompt_file": "../prompts/daily_summary.md",
+  "output_filename": "sample_summary.json",
+  "output_format": "json"
+}
