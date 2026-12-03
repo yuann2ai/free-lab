@@ -17,11 +17,12 @@ var ansiRegexp = regexp.MustCompile(`\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07`)
 
 // CLISpec defines how a local AI CLI binary is invoked non-interactively.
 type CLISpec struct {
-	Name       string
-	Binary     string
-	ArgsPrefix []string
-	PromptFlag string // optional flag placed before prompt (e.g., "-p")
-	ArgsSuffix []string
+	Name              string
+	Binary            string
+	ArgsPrefix        []string
+	PromptFlag        string // optional flag placed before prompt (e.g., "-p")
+	ArgsSuffix        []string
+	SupportsModelFlag bool
 }
 
 var SupportedCLIs = []CLISpec{
@@ -31,9 +32,10 @@ var SupportedCLIs = []CLISpec{
 		ArgsPrefix: []string{"--yolo"},
 	},
 	{
-		Name:       "claude-cli",
-		Binary:     "claude",
-		ArgsPrefix: []string{"--dangerously-skip-permissions", "--print"},
+		Name:              "claude-cli",
+		Binary:            "claude",
+		ArgsPrefix:        []string{"--dangerously-skip-permissions", "--print"},
+		SupportsModelFlag: true,
 	},
 	{
 		Name:       "codex-cli",
@@ -106,6 +108,11 @@ func (c *CLIProvider) Chat(ctx context.Context, req models.ChatRequest) (*models
 	}
 
 	args := append([]string{}, c.spec.ArgsPrefix...)
+	usedModel := c.spec.Name
+	if c.spec.SupportsModelFlag && strings.TrimSpace(req.Model) != "" && req.Model != c.spec.Name {
+		args = append(args, "--model", strings.TrimSpace(req.Model))
+		usedModel = strings.TrimSpace(req.Model)
+	}
 	if c.spec.PromptFlag != "" {
 		args = append(args, c.spec.PromptFlag, prompt)
 	} else {
@@ -136,7 +143,7 @@ func (c *CLIProvider) Chat(ctx context.Context, req models.ChatRequest) (*models
 		Response: cleanOut,
 		Content:  cleanOut,
 		Provider: c.spec.Name,
-		Model:    c.spec.Name,
+		Model:    usedModel,
 	}, nil
 }
 

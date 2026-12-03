@@ -27,13 +27,33 @@ type openAIChatRequest struct {
 func (s *Server) handleOpenAIModels(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().Unix()
 	var data []map[string]any
-	for _, p := range s.registry.AvailableProviders() {
+	seen := make(map[string]bool)
+	addModel := func(id, owner string) {
+		if id == "" || seen[id] {
+			return
+		}
+		seen[id] = true
 		data = append(data, map[string]any{
-			"id":       p.Model(),
+			"id":       id,
 			"object":   "model",
 			"created":  now,
-			"owned_by": p.Name(),
+			"owned_by": owner,
 		})
+	}
+	for _, p := range s.registry.AvailableProviders() {
+		addModel(p.Model(), p.Name())
+		if p.Name() == "claude-cli" {
+			for _, m := range []string{
+				"sonnet",
+				"opus",
+				"haiku",
+				"claude-sonnet-4-5",
+				"claude-opus-4-5",
+				"claude-haiku-4-5",
+			} {
+				addModel(m, "claude-cli")
+			}
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"object": "list",
