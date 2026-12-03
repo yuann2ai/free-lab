@@ -49,7 +49,12 @@ Copy-Item D:\labs\free-lab\keys.conf.example D:\labs\free-lab\keys.conf
 - 탐색 순서: `FREE_LAB_KEYS_CONF` 환경변수 → `./keys.conf` → `../keys.conf` → `~/.config/free-lab/keys.conf` (적용 우선순위: OS 환경변수 > `keys.conf` > `config.yaml`)
 - `keys.conf`는 `.gitignore`에 포함되어 있어 Git에 올라가지 않습니다.
 
-### 2.2 빌드 및 실행
+### 2.2 원클릭 실행 (`.bat` - 가장 추천)
+탐색기에서 아래 배치 파일을 더블클릭하면 서버가 바로 켜집니다:
+- [start_freeapi_server.bat](file:///D:/labs/free-lab/start_freeapi_server.bat) (`http://127.0.0.1:8080`, Swagger UI: `/swagger`)
+- [start_saferouter_server.bat](file:///D:/labs/free-lab/start_saferouter_server.bat) (`http://127.0.0.1:8080`)
+
+### 2.3 수동 빌드 및 실행
 ```powershell
 cd D:\labs\free-lab\free-api
 go mod tidy

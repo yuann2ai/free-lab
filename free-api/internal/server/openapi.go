@@ -74,6 +74,47 @@ const OpenAPISpecJSON = `{
           }
         }
       }
+    },
+    "/v1/messages": {
+      "post": {
+        "summary": "Anthropic Messages API 호환 엔드포인트 (ANTHROPIC_BASE_URL 용)",
+        "description": "Claude Code / Anthropic SDK 등에서 Base URL을 http://127.0.0.1:8080 으로 설정해 호출할 수 있습니다. stream: true(SSE)와 일반 JSON 모두 지원합니다.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "model": "claude-3-5-haiku-latest",
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": "안녕! 1줄로 답해줘."}]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Anthropic Message 응답 (JSON 또는 SSE)"}
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "OpenAI Chat Completions 호환 엔드포인트",
+        "description": "OpenAI SDK, Cursor, Open WebUI 등에서 Base URL을 http://127.0.0.1:8080/v1 로 설정해 호출할 수 있습니다.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "model": "default",
+                "messages": [{"role": "user", "content": "안녕! 1줄로 답해줘."}]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "OpenAI Chat Completion 응답 (JSON 또는 SSE)"}
+        }
+      }
     }
   }
 }`
