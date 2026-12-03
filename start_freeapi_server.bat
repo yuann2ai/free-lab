@@ -18,5 +18,5 @@ if not exist "freeapi.exe" (
     echo [INFO] freeapi.exe not found. Building...
     go build -o freeapi.exe .
 )
-freeapi.exe server
+.\freeapi.exe server
 pause

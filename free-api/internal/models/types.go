@@ -22,16 +22,16 @@ type Conversation struct {
 
 // ChatRequest is the unified request passed to providers and the rotator.
 type ChatRequest struct {
-	Message        string    `json:"message"`
-	Messages       []Message `json:"messages,omitempty"`
-	FormattedPrompt string   `json:"-"`
-	ConversationID string    `json:"conversation_id,omitempty"`
-	Provider       string    `json:"provider,omitempty"`
-	Model          string    `json:"model,omitempty"`
-	System         string    `json:"system,omitempty"`
-	TimeoutSeconds int       `json:"timeout,omitempty"`
-	Raw            bool      `json:"-"`
-	NoStream       bool      `json:"-"`
+	Message         string    `json:"message"`
+	Messages        []Message `json:"messages,omitempty"`
+	FormattedPrompt string    `json:"-"`
+	ConversationID  string    `json:"conversation_id,omitempty"`
+	Provider        string    `json:"provider,omitempty"`
+	Model           string    `json:"model,omitempty"`
+	System          string    `json:"system,omitempty"`
+	TimeoutSeconds  int       `json:"timeout,omitempty"`
+	Raw             bool      `json:"-"`
+	NoStream        bool      `json:"-"`
 }
 
 // ChatResponse is the unified response returned by providers and HTTP handlers.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"regexp"
 	"strings"
@@ -23,30 +24,33 @@ type CLISpec struct {
 	PromptFlag        string // optional flag placed before prompt (e.g., "-p")
 	ArgsSuffix        []string
 	SupportsModelFlag bool
+	UseStdin          bool
 }
 
 var SupportedCLIs = []CLISpec{
 	{
-		Name:       "gemini-cli",
-		Binary:     "gemini",
-		ArgsPrefix: []string{"--yolo"},
+		Name:     "gemini-cli",
+		Binary:   "gemini",
+		UseStdin: true,
 	},
 	{
 		Name:              "claude-cli",
 		Binary:            "claude",
-		ArgsPrefix:        []string{"--dangerously-skip-permissions", "--print"},
+		ArgsPrefix:        []string{"--print", "--strict-mcp-config", "--tools", ""},
 		SupportsModelFlag: true,
+		UseStdin:          true,
 	},
 	{
 		Name:       "codex-cli",
 		Binary:     "codex",
-		ArgsPrefix: []string{"exec", "--full-auto"},
+		ArgsPrefix: []string{"exec", "--skip-git-repo-check"},
+		ArgsSuffix: []string{"-"},
+		UseStdin:   true,
 	},
 	{
 		Name:       "copilot-cli",
 		Binary:     "copilot",
 		PromptFlag: "-p",
-		ArgsSuffix: []string{"--allow-all-tools"},
 	},
 	{
 		Name:       "opencode-cli",
@@ -113,14 +117,37 @@ func (c *CLIProvider) Chat(ctx context.Context, req models.ChatRequest) (*models
 		args = append(args, "--model", strings.TrimSpace(req.Model))
 		usedModel = strings.TrimSpace(req.Model)
 	}
-	if c.spec.PromptFlag != "" {
+
+	switch {
+	case c.spec.UseStdin:
+	case c.spec.PromptFlag != "":
 		args = append(args, c.spec.PromptFlag, prompt)
-	} else {
+	default:
 		args = append(args, prompt)
 	}
 	args = append(args, c.spec.ArgsSuffix...)
 
+	workDir, dirErr := os.MkdirTemp("", "freeapi-cli-*")
+	if dirErr != nil {
+		return nil, fmt.Errorf("%s: create work dir: %w", c.spec.Name, dirErr)
+	}
+	defer os.RemoveAll(workDir)
+
 	cmd := exec.CommandContext(runCtx, c.spec.Binary, args...)
+	cmd.Dir = workDir
+	if dir := os.Getenv("FREEAPI_AGENT_DIR"); dir != "" && c.spec.Name == "claude-cli" {
+		cmd.Dir = dir
+		for i := 0; i+1 < len(cmd.Args); i++ {
+			if cmd.Args[i] == "--tools" {
+				cmd.Args[i+1] = "Read,Edit,Write,Glob,Grep,Bash"
+			}
+		}
+		cmd.Args = append(cmd.Args, "--permission-mode", "acceptEdits", "--allowedTools", "Read,Glob,Grep,Bash(go build:*),Bash(gofmt:*)")
+	}
+	if c.spec.UseStdin {
+		cmd.Stdin = strings.NewReader(prompt)
+	}
+
 	var stdoutBuf, stderrBuf bytes.Buffer
 	cmd.Stdout = &stdoutBuf
 	cmd.Stderr = &stderrBuf

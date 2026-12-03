@@ -29,6 +29,9 @@ func NewRotator(registry *Registry, logger *slog.Logger) *Rotator {
 
 // Execute runs the request on an explicitly selected provider or falls back through AvailableProviders.
 func (r *Rotator) Execute(ctx context.Context, req models.ChatRequest) (*models.ChatResponse, error) {
+	if strings.EqualFold(req.Model, "auto") {
+		req.Model = ""
+	}
 	if req.Provider != "" {
 		p, ok := r.registry.Get(req.Provider)
 		if !ok || !p.IsAvailable() {
